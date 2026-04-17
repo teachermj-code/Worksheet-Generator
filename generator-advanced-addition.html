@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Addition Generator | Teacher MJ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; padding: 0; }
+            .worksheet-page { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
+                border: none !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+            .page-break { page-break-before: always; }
+        }
+
+        .worksheet-page {
+            background: white;
+            width: 8.5in;
+            min-height: 11in;
+            padding: 0.5in;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .math-grid-v {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem 1.5rem;
+        }
+
+        .math-grid-h {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem 3rem;
+        }
+
+        .problem-card-v {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 1.25rem;
+            padding: 10px;
+            width: 140px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .problem-card-h {
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            padding: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .problem-line {
+            border-bottom: 2px solid #000;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .checkbox-btn {
+            cursor: pointer;
+            text-align: center;
+            padding: 6px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .checkbox-btn.active {
+            background-color: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Header / Navigation (Hidden on Print) -->
+    <nav class="no-print bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-4">
+            <a href="index.html" class="text-indigo-600 hover:text-indigo-800 flex items-center font-semibold transition">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Back to Hub
+            </a>
+            <span class="h-6 w-px bg-slate-200"></span>
+            <h1 class="text-lg font-bold text-slate-800 text-center md:text-left">Advanced Addition Generator</h1>
+        </div>
+        <div class="flex space-x-3">
+            <button onclick="generate()" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-semibold hover:bg-slate-200 transition">
+                Shuffle
+            </button>
+            <button onclick="window.print()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition shadow-md flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Print
+            </button>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto flex flex-col lg:row p-6 gap-8 lg:flex-row">
+        
+        <!-- Sidebar Controls (Hidden on Print) -->
+        <aside class="no-print w-full lg:w-96 space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-6">Settings</h2>
+                
+                <div class="space-y-5">
+                    <!-- Basic Info -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Worksheet Title</label>
+                        <input type="text" id="wsTitle" placeholder="Advanced Addition" oninput="updateUI()" class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50">
+                    </div>
+
+                    <!-- Digits Control -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Digits in Addend 1</label>
+                        <div class="checkbox-group" id="digits1">
+                            <div class="checkbox-btn active" data-val="1">1</div>
+                            <div class="checkbox-btn active" data-val="2">2</div>
+                            <div class="checkbox-btn active" data-val="3">3</div>
+                            <div class="checkbox-btn" data-val="4">4</div>
+                            <div class="checkbox-btn" data-val="5">5</div>
+                            <div class="checkbox-btn" data-val="6">6</div>
+                            <div class="checkbox-btn" data-val="7">7</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Digits in Addend 2</label>
+                        <div class="checkbox-group" id="digits2">
+                            <div class="checkbox-btn active" data-val="1">1</div>
+                            <div class="checkbox-btn active" data-val="2">2</div>
+                            <div class="checkbox-btn active" data-val="3">3</div>
+                            <div class="checkbox-btn" data-val="4">4</div>
+                            <div class="checkbox-btn" data-val="5">5</div>
+                            <div class="checkbox-btn" data-val="6">6</div>
+                            <div class="checkbox-btn" data-val="7">7</div>
+                        </div>
+                    </div>
+
+                    <!-- Logic Options -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Regrouping</label>
+                            <select id="regrouping" onchange="generate()" class="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                                <option value="yes">Yes (Normal)</option>
+                                <option value="no">No Carrying</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Arrangement</label>
+                            <select id="arrangement" onchange="generate()" class="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                                <option value="v">Vertical</option>
+                                <option value="h">Horizontal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Currency</label>
+                        <select id="money" onchange="generate()" class="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                            <option value="none">Standard Numbers</option>
+                            <option value="some">Some Money ($)</option>
+                            <option value="all">All Money ($)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Problems per page</label>
+                        <select id="problemCount" onchange="generate()" class="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                            <option value="12">12 Problems</option>
+                            <option value="16">16 Problems</option>
+                            <option value="20" selected>20 Problems</option>
+                            <option value="24">24 Problems</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Preview Area -->
+        <main class="flex-grow overflow-x-auto">
+            <div id="worksheet" class="worksheet-page shadow-xl">
+                <div class="flex justify-between items-start mb-10 border-b-2 border-slate-900 pb-4">
+                    <div id="headerInfo" class="text-sm font-medium space-y-3 pt-2">
+                        <div class="w-64 border-b border-black pb-1">Name: __________________________</div>
+                        <div class="w-48 border-b border-black pb-1">Date: ________________</div>
+                    </div>
+                    <div class="text-right">
+                        <h2 id="displayTitle" class="text-2xl font-bold uppercase tracking-widest text-slate-900">Advanced Addition</h2>
+                        <p id="displayCreator" class="text-indigo-600 font-semibold text-sm">Classroom Solutions by Teacher MJ</p>
+                    </div>
+                </div>
+
+                <div id="mathGrid" class="math-grid-v flex-grow">
+                    <!-- Problems go here -->
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-100 text-center">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                        Created using the Advanced Addition Worksheet Generator | Classroom Solutions by Teacher MJ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Answer Key (Print Only) -->
+            <div class="print-only hidden page-break">
+                <div class="worksheet-page">
+                    <h2 class="text-2xl font-black uppercase tracking-tighter border-b-2 border-black mb-10 pb-2">Answer Key</h2>
+                    <div id="answerGrid" class="math-grid-v flex-grow opacity-60"></div>
+                    <div class="mt-8 pt-4 border-t border-slate-100 text-center">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                            Created using the Advanced Addition Worksheet Generator | Classroom Solutions by Teacher MJ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Checkbox logic
+        document.querySelectorAll('.checkbox-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const parent = btn.parentElement;
+                btn.classList.toggle('active');
+                // Ensure at least one is active
+                if (!parent.querySelector('.active')) btn.classList.add('active');
+                generate();
+            });
+        });
+
+        function getActiveDigits(id) {
+            return Array.from(document.getElementById(id).querySelectorAll('.active')).map(b => parseInt(b.dataset.val));
+        }
+
+        function generateNumber(digits, noCarryingAgainst = null) {
+            if (noCarryingAgainst !== null) {
+                // Generate a number that doesn't carry when added to noCarryingAgainst
+                let numStr = "";
+                let baseStr = noCarryingAgainst.toString().split('').reverse();
+                for (let i = 0; i < digits; i++) {
+                    let d1 = parseInt(baseStr[i] || 0);
+                    let d2 = Math.floor(Math.random() * (10 - d1));
+                    numStr = d2.toString() + numStr;
+                }
+                return parseInt(numStr);
+            }
+
+            let min = Math.pow(10, digits - 1);
+            let max = Math.pow(10, digits) - 1;
+            if (digits === 1) min = 0;
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatVal(val, isMoney) {
+            if (!isMoney) return val.toLocaleString();
+            return "$" + (val / 100).toFixed(2);
+        }
+
+        function generate() {
+            const d1Options = getActiveDigits('digits1');
+            const d2Options = getActiveDigits('digits2');
+            const regroup = document.getElementById('regrouping').value === 'yes';
+            const arr = document.getElementById('arrangement').value;
+            const moneyMode = document.getElementById('money').value;
+            const count = parseInt(document.getElementById('problemCount').value);
+
+            const grid = document.getElementById('mathGrid');
+            const ansGrid = document.getElementById('answerGrid');
+            grid.innerHTML = '';
+            ansGrid.innerHTML = '';
+            
+            grid.className = arr === 'v' ? 'math-grid-v' : 'math-grid-h';
+            ansGrid.className = arr === 'v' ? 'math-grid-v' : 'math-grid-h';
+
+            for (let i = 0; i < count; i++) {
+                let dig1 = d1Options[Math.floor(Math.random() * d1Options.length)];
+                let dig2 = d2Options[Math.floor(Math.random() * d2Options.length)];
+                
+                let num1, num2;
+                let isMoney = moneyMode === 'all' || (moneyMode === 'some' && Math.random() > 0.5);
+
+                if (regroup) {
+                    num1 = generateNumber(dig1);
+                    num2 = generateNumber(dig2);
+                } else {
+                    // No carrying logic
+                    num1 = generateNumber(dig1);
+                    num2 = generateNumber(dig2, num1);
+                }
+
+                // If money, treat integers as cents
+                let display1 = formatVal(num1, isMoney);
+                let display2 = formatVal(num2, isMoney);
+                let result = formatVal(num1 + num2, isMoney);
+
+                // Build Worksheet Card
+                const card = document.createElement('div');
+                if (arr === 'v') {
+                    card.className = 'problem-card-v';
+                    card.innerHTML = `
+                        <div class="w-full text-left text-[10px] text-slate-300 font-bold mb-1">${i + 1}</div>
+                        <div>${display1}</div>
+                        <div class="flex items-center w-full justify-end">
+                            <span class="mr-4 text-xl">+</span>
+                            <span>${display2}</span>
+                        </div>
+                        <div class="problem-line"></div>
+                    `;
+                } else {
+                    card.className = 'problem-card-h';
+                    card.innerHTML = `
+                        <span class="text-[10px] text-slate-300 font-bold mr-2">${i + 1})</span>
+                        <span class="font-medium">${display1} + ${display2} = ________</span>
+                    `;
+                }
+                grid.appendChild(card);
+
+                // Build Answer Card
+                const ans = document.createElement('div');
+                ans.className = arr === 'v' ? 'problem-card-v' : 'problem-card-h';
+                ans.innerHTML = arr === 'v' ? `
+                    <div class="w-full text-left text-[10px] text-slate-400 font-bold">${i + 1}</div>
+                    <div class="text-slate-400 text-sm">${display1} + ${display2}</div>
+                    <div class="font-bold text-indigo-700">= ${result}</div>
+                ` : `
+                    <span class="text-[10px] text-slate-400 font-bold mr-2">${i + 1})</span>
+                    <span class="text-slate-500 text-sm mr-2">${display1} + ${display2} =</span>
+                    <span class="font-bold text-indigo-700">${result}</span>
+                `;
+                ansGrid.appendChild(ans);
+            }
+        }
+
+        function updateUI() {
+            const title = document.getElementById('wsTitle').value;
+            document.getElementById('displayTitle').innerText = title || "Advanced Addition";
+        }
+
+        window.onload = () => {
+            generate();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
